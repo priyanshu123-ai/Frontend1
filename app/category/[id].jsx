@@ -32,7 +32,7 @@ const ProductsByCategory = () => {
       );
       setProducts(res.data.data.products);
     } catch (error) {
-      console.log("Product fetch failed");
+      console.log("Product fetch failed", error.message);
     } finally {
       setLoading(false);
     }
@@ -48,13 +48,23 @@ const ProductsByCategory = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>{id.toUpperCase()}</Text>
+      {/* Back Button */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text style={styles.backText}>← Back</Text>
+        </TouchableOpacity>
+      </View>
 
+      {/* Title */}
+      <Text style={styles.title}>{id?.toUpperCase()}</Text>
+
+      {/* Product List */}
       <FlatList
         data={products}
         keyExtractor={(item) => item._id}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: "space-between" }}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card}>
             <Image
@@ -74,12 +84,21 @@ const ProductsByCategory = () => {
 
 export default ProductsByCategory;
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 14,
     backgroundColor: "#f5f6fa",
+  },
+
+  header: {
+    marginBottom: 10,
+  },
+
+  backText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#007AFF",
   },
 
   title: {
