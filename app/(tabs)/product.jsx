@@ -77,6 +77,7 @@ const ProductScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Text style={styles.text}>Product Page</Text>
       <FlatList
         data={products}
         renderItem={renderItem}
@@ -97,6 +98,13 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     backgroundColor: "#f5f6fa",
+  },
+
+  text:{
+    fontSize:25,
+    fontWeight:"bold",
+    marginBottom:10
+
   },
 
   loader: {

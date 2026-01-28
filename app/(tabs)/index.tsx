@@ -67,7 +67,21 @@ const Index = () => {
     setUser(null);
   };
 
-  /* ✅ Category click (FIXED) */
+
+  const getToken = async () => {
+  const user = await AsyncStorage.getItem("user");
+  if (!user) return null;
+   console.log(user)
+  return JSON.parse(user).token;
+ 
+};
+
+
+useEffect(() => {
+  getToken()
+},[])
+
+
   const handleCategory = (id) => {
     router.push(`/category/${id}`);
   };

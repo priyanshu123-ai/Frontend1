@@ -17,6 +17,7 @@ const FALLBACK =
 const ElectronicsSection = () => {
   const [grouped, setGrouped] = useState({});
   const [loading, setLoading] = useState(true);
+  
 
   useEffect(() => {
     const load = async () => {

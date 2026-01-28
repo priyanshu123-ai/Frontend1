@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
@@ -16,24 +17,6 @@ const API = "http://10.0.2.2:5000/api";
 
 const FALLBACK_IMAGE =
   "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-
-/* ✅ STATIC FALLBACK PROFILE (REAL IMAGE URL) */
-const STATIC_PROFILE = {
-  firstName: "Johnny",
-  lastName: "Doe",
-  email: "john.doe@example.com",
-  phone: "+1-555-0200",
-  role: "user",
-  image: "https://dummyjson.com/icon/emilys/128",
-  address: {
-    address: "456 Oak Avenue",
-    city: "Los Angeles",
-    state: "CA",
-    postalCode: "90001",
-    country: "United States",
-  },
-  createdAt: "2026-01-27T10:00:00.000Z",
-};
 
 const ProfileScreen = () => {
   const [profile, setProfile] = useState(null);
@@ -47,10 +30,20 @@ const ProfileScreen = () => {
 
   const fetchProfile = async () => {
     try {
-      const res = await axios.get(`${API}/users/profile`);
+      const user = await AsyncStorage.getItem("user");
+      if (!user) throw new Error("No user");
+
+      const token = JSON.parse(user).token;
+
+      const res = await axios.get(`${API}/users/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
       setProfile(res.data.data);
-    } catch {
-      setProfile(STATIC_PROFILE);
+    } catch (error) {
+      console.log("PROFILE ERROR:", error.response?.data);
     } finally {
       setLoading(false);
     }
@@ -64,9 +57,18 @@ const ProfileScreen = () => {
     );
   }
 
+  if (!profile) {
+    return (
+      <View style={styles.loader}>
+        <Text>Please login to view profile</Text>
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
+        {/* HEADER */}
         <View style={styles.header}>
           <Ionicons
             name="arrow-back"
@@ -77,13 +79,12 @@ const ProfileScreen = () => {
           <View />
         </View>
 
+        {/* PROFILE CARD */}
         <View style={styles.profileCard}>
           <Image
             source={{
               uri:
-                !imgError &&
-                profile?.image &&
-                profile.image.trim().length > 0
+                !imgError && profile.image
                   ? profile.image
                   : FALLBACK_IMAGE,
             }}
@@ -102,6 +103,7 @@ const ProfileScreen = () => {
           </Text>
         </View>
 
+        {/* INFO */}
         <View style={styles.infoCard}>
           <InfoRow icon="call-outline" text={profile.phone || "N/A"} />
           <InfoRow
